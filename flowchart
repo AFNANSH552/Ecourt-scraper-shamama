@@ -1,0 +1,74 @@
+graph TD
+    START[Problem Occurred] --> CHECK{What's the issue?}
+    
+    CHECK -->|Backend won't start| B1[Check Python installed]
+    CHECK -->|Frontend won't start| F1[Check Node.js installed]
+    CHECK -->|No data loading| D1[Backend running?]
+    CHECK -->|CORS errors| C1[Flask-CORS installed?]
+    CHECK -->|PDF won't download| P1[ReportLab installed?]
+    
+    B1 -->|Yes| B2[Check port 5000 free]
+    B1 -->|No| B_INSTALL[Install Python 3.8+]
+    B2 -->|Free| B3[Virtual env activated?]
+    B2 -->|In use| B_PORT[Kill process or change port]
+    B3 -->|Yes| B4[Dependencies installed?]
+    B3 -->|No| B_VENV[Run: source venv/bin/activate]
+    B4 -->|Yes| B_LOGS[Check error logs in terminal]
+    B4 -->|No| B_INSTALL_DEPS[Run: pip install -r requirements.txt]
+    
+    F1 -->|Yes| F2[node_modules exists?]
+    F1 -->|No| F_INSTALL[Install Node.js 16+]
+    F2 -->|Yes| F3[Port 5173 free?]
+    F2 -->|No| F_NPM[Run: npm install]
+    F3 -->|Free| F4[Check browser console]
+    F3 -->|In use| F_PORT[Kill process or change port]
+    F4 --> F_LOGS[Look for JavaScript errors]
+    
+    D1 -->|Yes| D2[Check Network tab in DevTools]
+    D1 -->|No| D_START[Start backend: python app.py]
+    D2 --> D3{API calls failing?}
+    D3 -->|Yes| D4[Test with curl]
+    D3 -->|No| D5[Check eCourts website accessible]
+    D4 --> D6[Check backend logs]
+    
+    C1 -->|Yes| C2[CORS configured in app.py?]
+    C1 -->|No| C_INSTALL[Run: pip install Flask-CORS]
+    C2 -->|Yes| C_RESTART[Restart backend server]
+    C2 -->|No| C_CONFIG[Add: CORS app in app.py]
+    
+    P1 -->|Yes| P2[Check backend logs]
+    P1 -->|No| P_INSTALL[Run: pip install reportlab]
+    P2 --> P3[Browser allows downloads?]
+    P3 -->|No| P_BROWSER[Check browser settings]
+    
+    B_INSTALL --> RETRY[Try Again]
+    B_PORT --> RETRY
+    B_VENV --> RETRY
+    B_INSTALL_DEPS --> RETRY
+    B_LOGS --> GOOGLE[Search error message]
+    
+    F_INSTALL --> RETRY
+    F_NPM --> RETRY
+    F_PORT --> RETRY
+    F_LOGS --> GOOGLE
+    
+    D_START --> RETRY
+    D6 --> GOOGLE
+    D5 --> WAIT[eCourts may be down - try later]
+    
+    C_INSTALL --> RETRY
+    C_RESTART --> RETRY
+    C_CONFIG --> RETRY
+    
+    P_INSTALL --> RETRY
+    P_BROWSER --> RETRY
+    
+    RETRY --> SUCCESS{Fixed?}
+    SUCCESS -->|Yes| DONE[✅ Working!]
+    SUCCESS -->|No| HELP[Check documentation or ask for help]
+    
+    style START fill:#ffcccc
+    style DONE fill:#ccffcc
+    style HELP fill:#ffffcc
+    style GOOGLE fill:#cce5ff
+    style WAIT fill:#ffebcc
